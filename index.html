@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диагностика ресторана | IMPULSE AI — Kyrgyz Group</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a1a;--card:#12122a;--accent:#e85d04;--accent2:#faa307;--green:#22c55e;--text:#e2e8f0;--muted:#94a3b8;--border:#1e293b;--danger:#ef4444;--orange:#f97316}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:20px}
+.header{text-align:center;padding:40px 20px 30px;background:linear-gradient(135deg,#3d0c02 0%,#7c2d12 50%,#3d0c02 100%);border-radius:20px;margin-bottom:30px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(232,93,4,0.12) 0%,transparent 50%);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.header h1{font-size:26px;font-weight:800;margin-bottom:8px;position:relative}
+.header .brand{color:var(--accent2);font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;position:relative}
+.header p{color:var(--muted);font-size:15px;max-width:500px;margin:0 auto;position:relative}
+.header .icon{font-size:48px;margin-bottom:16px;position:relative}
+.progress-bar{position:sticky;top:0;z-index:100;background:var(--bg);padding:12px 0;margin-bottom:20px}
+.progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width 0.4s ease;width:0%}
+.progress-text{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
+.section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;transition:all 0.3s}
+.section.active{border-color:var(--accent);box-shadow:0 0 30px rgba(232,93,4,0.1)}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.section-num{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#c2410c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.section-title{font-size:20px;font-weight:700}
+.section-desc{color:var(--muted);font-size:14px;margin-bottom:24px;padding-left:48px}
+.question{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.question:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.q-label{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.q-num{color:var(--accent2);font-weight:700;flex-shrink:0}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle}
+.badge.critical{background:rgba(239,68,68,0.15);color:var(--danger)}
+.badge.important{background:rgba(234,179,8,0.15);color:#eab308}
+.badge.estimate{background:rgba(232,93,4,0.15);color:var(--accent2)}
+.options{display:flex;flex-direction:column;gap:8px}
+.option{position:relative}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option label{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:14px}
+.option label:hover{background:rgba(232,93,4,0.05);border-color:rgba(232,93,4,0.3)}
+.option input:checked+label{background:rgba(232,93,4,0.1);border-color:var(--accent);color:#fff}
+.option .radio{width:20px;height:20px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.option .checkbox{width:20px;height:20px;border:2px solid var(--border);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.option input:checked+label .radio{border-color:var(--accent);background:var(--accent)}
+.option input:checked+label .radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.option input:checked+label .checkbox{border-color:var(--accent);background:var(--accent)}
+.option input:checked+label .checkbox::after{content:'✓';color:#fff;font-size:12px;font-weight:700}
+.text-input{width:100%;padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;transition:all 0.2s}
+.text-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,93,4,0.15)}
+.text-input::placeholder{color:var(--muted)}
+textarea.text-input{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 32px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#c2410c);color:#fff;width:100%}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(232,93,4,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-nav{background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border)}
+.btn-nav:hover{background:rgba(255,255,255,0.1)}
+.nav-buttons{display:flex;gap:12px;margin-top:24px}
+.nav-buttons .btn{flex:1}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.contact-grid{grid-template-columns:1fr}}
+.result-screen{display:none;text-align:center;padding:40px 20px}
+.result-screen.show{display:block}
+.result-score{font-size:48px;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.result-label{color:var(--muted);font-size:14px;margin-bottom:30px}
+.result-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+@media(max-width:500px){.result-cards{grid-template-columns:1fr}}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.result-card .val{font-size:24px;font-weight:700;color:var(--accent2)}
+.result-card .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.result-detail{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:left;margin-bottom:24px}
+.result-detail h3{margin-bottom:16px;font-size:18px}
+.result-detail ul{list-style:none;padding:0}
+.result-detail li{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;display:flex;justify-content:space-between}
+.result-detail li:last-child{border-bottom:none}
+.score-high{color:var(--green)}
+.score-mid{color:#eab308}
+.score-low{color:var(--danger)}
+.cta-box{background:linear-gradient(135deg,#3d0c02,#7c2d12);border-radius:16px;padding:30px;margin-top:24px}
+.cta-box h3{margin-bottom:8px}
+.cta-box p{color:var(--muted);font-size:14px;margin-bottom:16px}
+.hidden{display:none}
+.tg-link{display:inline-flex;align-items:center;gap:8px;color:var(--accent2);text-decoration:none;font-weight:600;font-size:16px}
+.tg-link:hover{text-decoration:underline}
+select.text-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="icon">🍽️</div>
+    <div class="brand">IMPULSE AI × KYRGYZ GROUP</div>
+    <h1>Диагностика ресторанного бизнеса</h1>
+    <p>Определим, какие процессы вашего ресторана получат максимальную выгоду от ИИ-автоматизации</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text"><span id="progressLabel">Блок 0 из 7</span><span id="progressPct">0%</span></div>
+  </div>
+
+  <!-- Block 0: О ресторане -->
+  <div class="section active" data-step="0" id="step0">
+    <div class="section-header"><div class="section-num">📋</div><div class="section-title">О вашем ресторане</div></div>
+    <div class="section-desc">Основная информация</div>
+    <div class="contact-grid">
+      <div><input class="text-input" type="text" name="restaurant" placeholder="Название ресторана"></div>
+      <div><input class="text-input" type="text" name="contact_name" placeholder="Контактное лицо"></div>
+      <div><input class="text-input" type="text" name="format" placeholder="Формат (фастфуд, кафе, ресторан)"></div>
+      <div><input class="text-input" type="text" name="seats" placeholder="Кол-во посадочных мест"></div>
+      <div><input class="text-input" type="text" name="city" placeholder="Город"></div>
+      <div><input class="text-input" type="tel" name="phone" placeholder="Телефон или Telegram"></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="q-label" style="margin-bottom:8px"><span class="q-num">0.1</span> Название компании / сети</div>
+      <input class="text-input" type="text" name="company" placeholder="Kyrgyz Group или другое">
+    </div>
+    <div style="margin-top:12px">
+      <div class="q-label" style="margin-bottom:8px"><span class="q-num">0.2</span> Сколько заведений в сети?</div>
+      <select class="text-input" name="locations">
+        <option value="">Выберите</option>
+        <option value="1">1 заведение</option>
+        <option value="2">2–3 заведения</option>
+        <option value="3">4–10 заведений</option>
+        <option value="4">Более 10 заведений</option>
+      </select>
+    </div>
+    <div style="margin-top:12px">
+      <div class="q-label" style="margin-bottom:8px"><span class="q-num">0.3</span> Кол-во сотрудников</div>
+      <input class="text-input" type="text" name="employees" placeholder="Общее число сотрудников">
+    </div>
+    <div class="nav-buttons"><button class="btn btn-primary" onclick="nextStep()">Начать диагностику →</button></div>
+  </div>
+
+  <!-- Block 1: Управление заказами и залом -->
+  <div class="section hidden" data-step="1" id="step1">
+    <div class="section-header"><div class="section-num">1</div><div class="section-title">Управление заказами и залом</div></div>
+    <div class="section-desc">Как принимаются заказы, управляется зал и обслуживание</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">1.1</span> Среднее кол-во чеков в день? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q1_1" id="q1_1a" value="1"><label for="q1_1a"><span class="radio"></span>До 50</label></div>
+        <div class="option"><input type="radio" name="q1_1" id="q1_1b" value="2"><label for="q1_1b"><span class="radio"></span>50–150</label></div>
+        <div class="option"><input type="radio" name="q1_1" id="q1_1c" value="3"><label for="q1_1c"><span class="radio"></span>150–400</label></div>
+        <div class="option"><input type="radio" name="q1_1" id="q1_1d" value="4"><label for="q1_1d"><span class="radio"></span>Более 400</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">1.2</span> Как принимаются заказы от гостей? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q1_2" id="q1_2a" value="1"><label for="q1_2a"><span class="radio"></span>Полностью автоматизировано (QR-меню, POS-система)</label></div>
+        <div class="option"><input type="radio" name="q1_2" id="q1_2b" value="2"><label for="q1_2b"><span class="radio"></span>POS-система, но часть на бумаге</label></div>
+        <div class="option"><input type="radio" name="q1_2" id="q1_2c" value="3"><label for="q1_2c"><span class="radio"></span>Официант записывает в блокнот, потом в систему</label></div>
+        <div class="option"><input type="radio" name="q1_2" id="q1_2d" value="4"><label for="q1_2d"><span class="radio"></span>Полностью на бумаге / устно</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">1.3</span> Как часто ошибки в заказах (неправильное блюдо, пропуск позиции)? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q1_3" id="q1_3a" value="1"><label for="q1_3a"><span class="radio"></span>Практически не бывает (менее 1%)</label></div>
+        <div class="option"><input type="radio" name="q1_3" id="q1_3b" value="2"><label for="q1_3b"><span class="radio"></span>Иногда (1–5% заказов)</label></div>
+        <div class="option"><input type="radio" name="q1_3" id="q1_3c" value="3"><label for="q1_3c"><span class="radio"></span>Регулярно (5–15%)</label></div>
+        <div class="option"><input type="radio" name="q1_3" id="q1_3d" value="4"><label for="q1_3d"><span class="radio"></span>Постоянно (более 15%)</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">1.4</span> Среднее время ожидания блюда от заказа до подачи? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q1_4" id="q1_4a" value="1"><label for="q1_4a"><span class="radio"></span>До 10 минут</label></div>
+        <div class="option"><input type="radio" name="q1_4" id="q1_4b" value="2"><label for="q1_4b"><span class="radio"></span>10–20 минут</label></div>
+        <div class="option"><input type="radio" name="q1_4" id="q1_4c" value="3"><label for="q1_4c"><span class="radio"></span>20–35 минут</label></div>
+        <div class="option"><input type="radio" name="q1_4" id="q1_4d" value="4"><label for="q1_4d"><span class="radio"></span>Более 35 минут</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 2: Кухня и производство -->
+  <div class="section hidden" data-step="2" id="step2">
+    <div class="section-header"><div class="section-num">2</div><div class="section-title">Кухня и производство</div></div>
+    <div class="section-desc">Процессы на кухне, заготовки, меню</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">2.1</span> Как формируется план закупок продуктов? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q2_1" id="q2_1a" value="1"><label for="q2_1a"><span class="radio"></span>Автоматически по данным продаж (ИИ/ERP)</label></div>
+        <div class="option"><input type="radio" name="q2_1" id="q2_1b" value="2"><label for="q2_1b"><span class="radio"></span>Шеф/менеджер рассчитывает в Excel</label></div>
+        <div class="option"><input type="radio" name="q2_1" id="q2_1c" value="3"><label for="q2_1c"><span class="radio"></span>По опыту — «как обычно»</label></div>
+        <div class="option"><input type="radio" name="q2_1" id="q2_1d" value="4"><label for="q2_1d"><span class="radio"></span>Когда заканчивается — звоним поставщику</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">2.2</span> Как часто бывают food-cost отклонения (план vs факт)? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q2_2" id="q2_2a" value="1"><label for="q2_2a"><span class="radio"></span>Отслеживаем точно, отклонения до 2%</label></div>
+        <div class="option"><input type="radio" name="q2_2" id="q2_2b" value="2"><label for="q2_2b"><span class="radio"></span>Отклонения 2–5%</label></div>
+        <div class="option"><input type="radio" name="q2_2" id="q2_2c" value="3"><label for="q2_2c"><span class="radio"></span>Отклонения 5–10%</label></div>
+        <div class="option"><input type="radio" name="q2_2" id="q2_2d" value="4"><label for="q2_2d"><span class="radio"></span>Не считаем food-cost вообще</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">2.3</span> Как ведётся учёт остатков на складе? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q2_3" id="q2_3a" value="1"><label for="q2_3a"><span class="radio"></span>Автоматический в ERP/iiko/r_keeper</label></div>
+        <div class="option"><input type="radio" name="q2_3" id="q2_3b" value="2"><label for="q2_3b"><span class="radio"></span>В Excel / Google Sheets</label></div>
+        <div class="option"><input type="radio" name="q2_3" id="q2_3c" value="3"><label for="q2_3c"><span class="radio"></span>Кладовщик на бумаге</label></div>
+        <div class="option"><input type="radio" name="q2_3" id="q2_3d" value="4"><label for="q2_3d"><span class="radio"></span>Не ведём — по памяти</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">2.4</span> Объём списаний и порчи продуктов в месяц? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q2_4" id="q2_4a" value="1"><label for="q2_4a"><span class="radio"></span>До 2% от товарооборота</label></div>
+        <div class="option"><input type="radio" name="q2_4" id="q2_4b" value="2"><label for="q2_4b"><span class="radio"></span>2–5%</label></div>
+        <div class="option"><input type="radio" name="q2_4" id="q2_4c" value="3"><label for="q2_4c"><span class="radio"></span>5–10%</label></div>
+        <div class="option"><input type="radio" name="q2_4" id="q2_4d" value="4"><label for="q2_4d"><span class="radio"></span>Более 10%</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 3: Персонал и расписание -->
+  <div class="section hidden" data-step="3" id="step3">
+    <div class="section-header"><div class="section-num">3</div><div class="section-title">Персонал и расписание</div></div>
+    <div class="section-desc">Найм, обучение, графики, мотивация</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">3.1</span> Как составляются графики работы сотрудников? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q3_1" id="q3_1a" value="1"><label for="q3_1a"><span class="radio"></span>Автоматически в спец. системе (прогноз нагрузки)</label></div>
+        <div class="option"><input type="q3_1b" type="radio" name="q3_1" id="q3_1b" value="2"><label for="q3_1b"><span class="radio"></span>Менеджер составляет в Excel / таблицах</label></div>
+        <div class="option"><input type="radio" name="q3_1" id="q3_1c" value="3"><label for="q3_1c"><span class="radio"></span>На бумаге / в чате</label></div>
+        <div class="option"><input type="radio" name="q3_1" id="q3_1d" value="4"><label for="q3_1d"><span class="radio"></span>Хаотично, по звонкам</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">3.2</span> Как часто сотрудники не выходят на смену (неявки)? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q3_2" id="q3_2a" value="1"><label for="q3_2a"><span class="radio"></span>Редко (1–2 раза в месяц на весь персонал)</label></div>
+        <div class="option"><input type="radio" name="q3_2" id="q3_2b" value="2"><label for="q3_2b"><span class="radio"></span>Пару раз в неделю</label></div>
+        <div class="option"><input type="radio" name="q3_2" id="q3_2c" value="3"><label for="q3_2c"><span class="radio"></span>Ежедневно кто-то не выходит</label></div>
+        <div class="option"><input type="radio" name="q3_2" id="q3_2d" value="4"><label for="q3_2d"><span class="radio"></span>Критическая текучка — постоянно не хватает людей</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">3.3</span> Как обучаете новых сотрудников (официанты, повара)? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q3_3" id="q3_3a" value="1"><label for="q3_3a"><span class="radio"></span>Стандартная программа + наставник + тесты</label></div>
+        <div class="option"><input type="radio" name="q3_3" id="q3_3b" value="2"><label for="q3_3b"><span class="radio"></span>Инструкция + первые дни с опытным сотрудником</label></div>
+        <div class="option"><input type="radio" name="q3_3" id="q3_3c" value="3"><label for="q3_3c"><span class="radio"></span>«Смотри и делай как мы» — без системы</label></div>
+        <div class="option"><input type="radio" name="q3_3" id="q3_3d" value="4"><label for="q3_3d"><span class="radio"></span>Никак — кидаем сразу в бой</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 4: Маркетинг и привлечение гостей -->
+  <div class="section hidden" data-step="4" id="step4">
+    <div class="section-header"><div class="section-num">4</div><div class="section-title">Маркетинг и привлечение гостей</div></div>
+    <div class="section-desc">Каналы продвижения, лояльность, отзывы</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">4.1</span> Основной канал привлечения гостей? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1a" value="walk"><label for="q4_1a"><span class="checkbox"></span>Проходящий трафик / вывеска</label></div>
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1b" value="delivery"><label for="q4_1b"><span class="checkbox"></span>Агрегаторы доставки (Яндекс Еда, Delivery и т.д.)</label></div>
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1c" value="social"><label for="q4_1c"><span class="checkbox"></span>Соцсети (Instagram, Telegram, VK)</label></div>
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1d" value="maps"><label for="q4_1d"><span class="checkbox"></span>Яндекс Карты / 2GIS</label></div>
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1e" value="word"><label for="q4_1e"><span class="checkbox"></span>Сарафанное радио</label></div>
+        <div class="option"><input type="checkbox" name="q4_1" id="q4_1f" value="ads"><label for="q4_1f"><span class="checkbox"></span>Таргетированная реклама</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">4.2</span> Есть ли программа лояльности? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q4_2" id="q4_2a" value="1"><label for="q4_2a"><span class="radio"></span>Да, автоматизированная (карты/приложение/CRM)</label></div>
+        <div class="option"><input type="radio" name="q4_2" id="q4_2b" value="2"><label for="q4_2b"><span class="radio"></span>Есть, но на бумаге/вручную (штампы, талоны)</label></div>
+        <div class="option"><input type="radio" name="q4_2" id="q4_2c" value="3"><label for="q4_2c"><span class="radio"></span>Планируем внедрить</label></div>
+        <div class="option"><input type="radio" name="q4_2" id="q4_2d" value="4"><label for="q4_2d"><span class="radio"></span>Нет, не используем</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">4.3</span> Как работаете с отзывами гостей? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q4_3" id="q4_3a" value="1"><label for="q4_3a"><span class="radio"></span>Мониторим все площадки, отвечаем в течение часа</label></div>
+        <div class="option"><input type="radio" name="q4_3" id="q4_3b" value="2"><label for="q4_3b"><span class="radio"></span>Отвечаем на основные (Яндекс, 2GIS)</label></div>
+        <div class="option"><input type="radio" name="q4_3" id="q4_3c" value="3"><label for="q4_3c"><span class="radio"></span>Отвечаем иногда, когда видим</label></div>
+        <div class="option"><input type="radio" name="q4_3" id="q4_3d" value="4"><label for="q4_3d"><span class="radio"></span>Не отслеживаем отзывы</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">4.4</span> Средний рейтинг на Яндекс Картах / 2GIS? <span class="badge estimate">ОЦЕНКА</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q4_4" id="q4_4a" value="1"><label for="q4_4a"><span class="radio"></span>4.7 и выше</label></div>
+        <div class="option"><input type="radio" name="q4_4" id="q4_4b" value="2"><label for="q4_4b"><span class="radio"></span>4.3–4.6</label></div>
+        <div class="option"><input type="radio" name="q4_4" id="q4_4c" value="3"><label for="q4_4c"><span class="radio"></span>3.8–4.2</label></div>
+        <div class="option"><input type="radio" name="q4_4" id="q4_4d" value="4"><label for="q4_4d"><span class="radio"></span>Ниже 3.8 / нет профиля</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 5: Финансы и аналитика -->
+  <div class="section hidden" data-step="5" id="step5">
+    <div class="section-header"><div class="section-num">5</div><div class="section-title">Финансы и аналитика</div></div>
+    <div class="section-desc">Учёт, отчёты, контроль расходов</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">5.1</span> Как ведёте финансовый учёт? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q5_1" id="q5_1a" value="1"><label for="q5_1a"><span class="radio"></span>Автоматизировано (1С, ERP, интеграция с банком)</label></div>
+        <div class="option"><input type="radio" name="q5_1" id="q5_1b" value="2"><label for="q5_1b"><span class="radio"></span>1С + ручной ввод</label></div>
+        <div class="option"><input type="radio" name="q5_1" id="q5_1c" value="3"><label for="q5_1c"><span class="radio"></span>Excel / таблицы</label></div>
+        <div class="option"><input type="radio" name="q5_1" id="q5_1d" value="4"><label for="q5_1d"><span class="radio"></span>Бухгалтер раз в месяц, без онлайн-доступа</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">5.2</span> Как часто анализируете показатели (выручка, прибыль, food-cost)? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q5_2" id="q5_2a" value="1"><label for="q5_2a"><span class="radio"></span>Ежедневно — дашборд в реальном времени</label></div>
+        <div class="option"><input type="radio" name="q5_2" id="q5_2b" value="2"><label for="q5_2b"><span class="radio"></span>Раз в неделю</label></div>
+        <div class="option"><input type="radio" name="q5_2" id="q5_2c" value="3"><label for="q5_2c"><span class="radio"></span>Раз в месяц</label></div>
+        <div class="option"><input type="radio" name="q5_2" id="q5_2d" value="4"><label for="q5_2d"><span class="radio"></span>Редко / только когда проблемы</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">5.3</span> Средний чек гостя? <span class="badge estimate">ОЦЕНКА</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q5_3" id="q5_3a" value="500"><label for="q5_3a"><span class="radio"></span>До 500 ₽</label></div>
+        <div class="option"><input type="radio" name="q5_3" id="q5_3b" value="1000"><label for="q5_3b"><span class="radio"></span>500 — 1 500 ₽</label></div>
+        <div class="option"><input type="radio" name="q5_3" id="q5_3c" value="3000"><label for="q5_3c"><span class="radio"></span>1 500 — 3 000 ₽</label></div>
+        <div class="option"><input type="radio" name="q5_3" id="q5_3d" value="5000"><label for="q5_3d"><span class="radio"></span>Более 3 000 ₽</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">5.4</span> Какая POS-система используется? <span class="badge estimate">ОЦЕНКА</span></div>
+      <div class="options">
+        <div class="option"><input type="checkbox" name="q5_4" id="q5_4a" value="iiko"><label for="q5_4a"><span class="checkbox"></span>iiko</label></div>
+        <div class="option"><input type="checkbox" name="q5_4" id="q5_4b" value="rkeeper"><label for="q5_4b"><span class="checkbox"></span>r_keeper</label></div>
+        <div class="option"><input type="checkbox" name="q5_4" id="q5_4c" value="tilda"><label for="q5_4c"><span class="checkbox"></span>Tillypad / Poster</label></div>
+        <div class="option"><input type="checkbox" name="q5_4" id="q5_4d" value="evotor"><label for="q5_4d"><span class="checkbox"></span>Эвотор</label></div>
+        <div class="option"><input type="checkbox" name="q5_4" id="q5_4e" value="none"><label for="q5_4e"><span class="checkbox"></span>Нет POS-системы</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 6: Доставка и онлайн -->
+  <div class="section hidden" data-step="6" id="step6">
+    <div class="section-header"><div class="section-num">6</div><div class="section-title">Доставка и онлайн-заказы</div></div>
+    <div class="section-desc">Агрегаторы, собственная доставка, онлайн-бронь</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">6.1</span> Какую долю выручки приносит доставка? <span class="badge critical">КРИТИЧНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q6_1" id="q6_1a" value="1"><label for="q6_1a"><span class="radio"></span>Не делаем доставку</label></div>
+        <div class="option"><input type="radio" name="q6_1" id="q6_1b" value="2"><label for="q6_1b"><span class="radio"></span>До 15% выручки</label></div>
+        <div class="option"><input type="radio" name="q6_1" id="q6_1c" value="3"><label for="q6_1c"><span class="radio"></span>15–40% выручки</label></div>
+        <div class="option"><input type="radio" name="q6_1" id="q6_1d" value="4"><label for="q6_1d"><span class="radio"></span>Более 40% выручки</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">6.2</span> Какие каналы доставки используете? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="checkbox" name="q6_2" id="q6_2a" value="yandex"><label for="q6_2a"><span class="checkbox"></span>Яндекс Еда</label></div>
+        <div class="option"><input type="checkbox" name="q6_2" id="q6_2b" value="delivery"><label for="q6_2b"><span class="checkbox"></span>Delivery Club</label></div>
+        <div class="option"><input type="checkbox" name="q6_2" id="q6_2c" value="own"><label for="q6_2c"><span class="checkbox"></span>Собственная доставка</label></div>
+        <div class="option"><input type="checkbox" name="q6_2" id="q6_2d" value="courier"><label for="q6_2d"><span class="checkbox"></span>Службы курьеров (СберМаркет и т.д.)</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">6.3</span> Есть ли онлайн-бронь столов? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q6_3" id="q6_3a" value="1"><label for="q6_3a"><span class="radio"></span>Да, через сайт / приложение / агрегатор</label></div>
+        <div class="option"><input type="radio" name="q6_3" id="q6_3b" value="2"><label for="q6_3b"><span class="radio"></span>Принимаем по телефону</label></div>
+        <div class="option"><input type="radio" name="q6_3" id="q6_3c" value="3"><label for="q6_3c"><span class="radio"></span>В мессенджерах (WhatsApp, Telegram)</label></div>
+        <div class="option"><input type="radio" name="q6_3" id="q6_3d" value="4"><label for="q6_3d"><span class="radio"></span>Нет системы бронирования</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="nextStep()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- Block 7: Цели и приоритеты -->
+  <div class="section hidden" data-step="7" id="step7">
+    <div class="section-header"><div class="section-num">7</div><div class="section-title">Цели и приоритеты</div></div>
+    <div class="section-desc">Что хотите улучшить в первую очередь</div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">7.1</span> Что важнее всего автоматизировать? <span class="badge important">ВАЖНО</span></div>
+      <div class="options">
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1a" value="orders"><label for="q7_1a"><span class="checkbox"></span>Обработка заказов и сервиса</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1b" value="kitchen"><label for="q7_1b"><span class="checkbox"></span>Управление кухней и закупками</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1c" value="staff"><label for="q7_1c"><span class="checkbox"></span>Расписание и контроль персонала</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1d" value="marketing"><label for="q7_1d"><span class="checkbox"></span>Маркетинг и привлечение гостей</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1e" value="finance"><label for="q7_1e"><span class="checkbox"></span>Финансовая аналитика и отчёты</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1f" value="delivery"><label for="q7_1f"><span class="checkbox"></span>Доставка и онлайн-заказы</label></div>
+        <div class="option"><input type="checkbox" name="q7_1" id="q7_1g" value="reviews"><label for="q7_1g"><span class="checkbox"></span>Управление отзывами и репутацией</label></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">7.2</span> Дополнительные пожелания или проблемы</div>
+      <textarea class="text-input" name="wishes" placeholder="Опишите главную боль или то, что хотите решить в первую очередь..."></textarea>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-num">7.3</span> Когда хотите увидеть результат?</div>
+      <div class="options">
+        <div class="option"><input type="radio" name="q7_3" id="q7_3a" value="4"><label for="q7_3a"><span class="radio"></span>1–2 недели</label></div>
+        <div class="option"><input type="radio" name="q7_3" id="q7_3b" value="3"><label for="q7_3b"><span class="radio"></span>1 месяц</label></div>
+        <div class="option"><input type="radio" name="q7_3" id="q7_3c" value="2"><label for="q7_3c"><span class="radio"></span>2–3 месяца</label></div>
+        <div class="option"><input type="radio" name="q7_3" id="q7_3d" value="1"><label for="q7_3d"><span class="radio"></span>Не торопимся, главное качество</label></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav" onclick="prevStep()">← Назад</button>
+      <button class="btn btn-primary" onclick="submitForm()">🍽️ Получить результат</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-screen" id="resultScreen">
+    <div style="font-size:64px;margin-bottom:20px">🍽️</div>
+    <div class="result-score" id="resultScore">0</div>
+    <div class="result-label">Индекс готовности ресторана к ИИ из 100</div>
+
+    <div class="result-cards">
+      <div class="result-card"><div class="val" id="resSavings">—</div><div class="lbl">Потенциальная экономия / мес</div></div>
+      <div class="result-card"><div class="val" id="resPayback">—</div><div class="lbl">Срок окупаемости</div></div>
+      <div class="result-card"><div class="val" id="resLevel">—</div><div class="lbl">Уровень готовности</div></div>
+    </div>
+
+    <div class="result-detail">
+      <h3>Результаты по блокам</h3>
+      <ul id="blockScores"></ul>
+    </div>
+
+    <div class="cta-box">
+      <h3>🚀 Следующий шаг</h3>
+      <p>По результатам диагностики мы подготовим персональный план автоматизации вашего ресторана и предложим бесплатный пилот.</p>
+      <p><strong>Бесплатно. Без обязательств. Результат за 5 дней.</strong></p>
+      <a class="tg-link" href="https://t.me/P84arsen" target="_blank">💬 Написать в Telegram →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep=0;const totalSteps=8;
+function updateProgress(){const p=Math.round((currentStep/(totalSteps-1))*100);document.getElementById('progressFill').style.width=p+'%';document.getElementById('progressLabel').textContent=`Блок ${currentStep} из ${totalSteps-1}`;document.getElementById('progressPct').textContent=p+'%'}
+function showStep(n){document.querySelectorAll('.section').forEach(s=>{s.classList.add('hidden');s.classList.remove('active')});const el=document.getElementById('step'+n);if(el){el.classList.remove('hidden');el.classList.add('active')}currentStep=n;updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
+function nextStep(){if(currentStep<totalSteps-1)showStep(currentStep+1)}
+function prevStep(){if(currentStep>0)showStep(currentStep-1)}
+function gv(n){const e=document.querySelector(`input[name="${n}"]:checked`);return e?parseInt(e.value):0}
+function gc(n){return document.querySelectorAll(`input[name="${n}"]:checked`).length}
+function collectFormData(){
+const d={};
+d['Ресторан']=document.querySelector('[name=restaurant]')?.value||'—';
+d['Компания']=document.querySelector('[name=company]')?.value||'—';
+d['Контактное лицо']=document.querySelector('[name=contact_name]')?.value||'—';
+d['Формат']=document.querySelector('[name=format]')?.value||'—';
+d['Посадочных мест']=document.querySelector('[name=seats]')?.value||'—';
+d['Город']=document.querySelector('[name=city]')?.value||'—';
+d['Телефон/Telegram']=document.querySelector('[name=phone]')?.value||'—';
+d['Заведений в сети']=document.querySelector('[name=locations]')?.value||'—';
+d['Сотрудников']=document.querySelector('[name=employees]')?.value||'—';
+d['Пожелания']=document.querySelector('[name=wishes]')?.value||'—';
+document.querySelectorAll('input[type=radio]:checked').forEach(r=>{
+const q=r.closest('.question');if(q){const lbl=q.querySelector('.q-label')?.textContent?.trim()||r.name;const ans=r.closest('.option')?.querySelector('label')?.textContent?.trim()||r.value;d[lbl]=ans}});
+const cbGroups={};
+document.querySelectorAll('input[type=checkbox]:checked').forEach(c=>{
+const q=c.closest('.question');if(q){const lbl=q.querySelector('.q-label')?.textContent?.trim()||c.name;const ans=c.closest('.option')?.querySelector('label')?.textContent?.trim()||c.value;if(!cbGroups[lbl])cbGroups[lbl]=[];cbGroups[lbl].push(ans)}});
+Object.keys(cbGroups).forEach(k=>{d[k]=cbGroups[k].join(', ')});
+return d;
+}
+function sendToEmail(formData,score,level,savings){
+const body=new FormData();
+body.append('_subject','🍽️ Диагностика ресторана | Kyrgyz Group | IMPULSE AI');
+body.append('_template','table');
+body.append('_captcha','false');
+body.append('Индекс готовности',score+'/100');
+body.append('Уровень',level);
+body.append('Потенциальная экономия',savings);
+Object.keys(formData).forEach(k=>body.append(k,formData[k]));
+fetch('https://formsubmit.co/ajax/P84arsen@yandex.ru',{method:'POST',body:body})
+.then(r=>r.json()).then(d=>{console.log('Email sent:',d)}).catch(e=>{console.error('Email error:',e)});
+// Also send via ntfy.sh as backup
+const msg=`🍽️ Диагностика ресторана | Kyrgyz Group\nИндекс: ${score}/100 | Уровень: ${level}\nЭкономия: ${savings}\n\n${JSON.stringify(formData,null,2)}`;
+fetch('https://ntfy.sh/impulse-ai-kyrgyz-group',{method:'POST',body:msg})
+.then(()=>console.log('ntfy sent')).catch(e=>console.error('ntfy error:',e));
+}
+function submitForm(){
+const blocks=[
+{name:'Заказы и зал',score:gv('q1_1')+gv('q1_2')+gv('q1_3')+gv('q1_4'),max:16},
+{name:'Кухня и производство',score:gv('q2_1')+gv('q2_2')+gv('q2_3')+gv('q2_4'),max:16},
+{name:'Персонал и расписание',score:gv('q3_1')+gv('q3_2')+gv('q3_3'),max:12},
+{name:'Маркетинг и лояльность',score:Math.min(gc('q4_1'),4)+gv('q4_2')+gv('q4_3')+gv('q4_4'),max:16},
+{name:'Финансы и аналитика',score:gv('q5_1')+gv('q5_2')+Math.min(gc('q5_4'),3),max:12},
+{name:'Доставка и онлайн',score:gv('q6_1')+Math.min(gc('q6_2'),3)+gv('q6_3'),max:12},
+{name:'Цели и приоритеты',score:Math.min(gc('q7_1'),4)+gv('q7_3'),max:8}
+];
+let ts=0,tm=0;
+const ul=document.getElementById('blockScores');ul.innerHTML='';
+blocks.forEach((b,i)=>{const p=Math.round((b.score/b.max)*100);ts+=b.score;tm+=b.max;const c=p>=70?'score-high':p>=40?'score-mid':'score-low';ul.innerHTML+=`<li>${b.name}<span class="${c}">${p}%</span></li>`});
+const fs=Math.round((ts/tm)*100);
+document.getElementById('resultScore').textContent=fs;
+const seats=parseInt(document.querySelector('[name=seats]')?.value)||50;
+const checks=parseInt(document.querySelector('[name=locations]')?.value)||1;
+const savings=Math.round(seats*checks*15*0.2);
+const savingsText=savings>0?`~${savings} тыс ₽/мес`:'—';
+document.getElementById('resSavings').textContent=savings>0?`~${savings} тыс ₽`:'—';
+document.getElementById('resPayback').textContent=fs>=60?'2–4 нед.':fs>=30?'1–2 мес.':'2–3 мес.';
+const level=fs>=75?'🟢 Высокая':fs>=50?'🟡 Средняя':fs>=25?'🟠 Начальная':'🔴 Низкая';
+document.getElementById('resLevel').textContent=level;
+const formData=collectFormData();
+sendToEmail(formData,fs,level,savingsText);
+document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+document.getElementById('resultScreen').classList.add('show');
+document.getElementById('progressFill').style.width='100%';
+document.getElementById('progressLabel').textContent='Диагностика завершена';
+document.getElementById('progressPct').textContent='100%';
+window.scrollTo({top:0,behavior:'smooth'})}
+updateProgress();
+</script>
+</body>
+</html>
